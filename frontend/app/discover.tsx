@@ -97,6 +97,38 @@ export default function Discover() {
         ) : (
           <>
             <View style={styles.section}>
+              {!!data?.ai_brief && (
+                <View style={styles.aiHero}>
+                  <View style={styles.aiHeroTop}>
+                    <View style={{ flex: 1 }}>
+                      <Text style={styles.aiEyebrow}>AI DISCOVERY BRIEF</Text>
+                      <Text style={styles.aiTitle}>Energy score {data.ai_brief.energy_score}</Text>
+                    </View>
+                    <View style={styles.aiScoreBadge}>
+                      <Ionicons name="sparkles" size={16} color={theme.warning} />
+                      <Text style={styles.aiScoreText}>{data.ai_brief.energy_score}</Text>
+                    </View>
+                  </View>
+                  <Text style={styles.aiSummary}>{data.ai_brief.summary}</Text>
+                  {!!data.ai_brief.focus_tags.length && (
+                    <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={styles.aiTagRow}>
+                      {data.ai_brief.focus_tags.map((tag) => (
+                        <View key={tag} style={styles.aiTag}>
+                          <Text style={styles.aiTagText}>{tag}</Text>
+                        </View>
+                      ))}
+                    </ScrollView>
+                  )}
+                  <View style={styles.aiActionList}>
+                    {data.ai_brief.smart_actions.map((action) => (
+                      <TouchableOpacity key={action.title} style={styles.aiActionCard} onPress={() => router.push(action.route as any)}>
+                        <Text style={styles.aiActionTitle}>{action.title}</Text>
+                        <Text style={styles.aiActionBody}>{action.body}</Text>
+                      </TouchableOpacity>
+                    ))}
+                  </View>
+                </View>
+              )}
               <SectionHeader title="Your Momentum" eyebrow="Snapshot" />
               <View style={styles.highlightGrid}>
                 <HighlightCard
@@ -138,13 +170,14 @@ export default function Discover() {
               <SectionHeader title="Challenge Queue" eyebrow="Retention loop" />
               {data?.challenge_preview?.length ? (
                 data.challenge_preview.map((challenge) => (
-                  <ChallengeCard
-                    key={challenge.challenge_id}
-                    challenge={challenge}
-                    busy={isJoining}
-                    onJoin={() => joinChallenge(challenge.challenge_id)}
-                  />
-                ))
+                <ChallengeCard
+                  key={challenge.challenge_id}
+                  challenge={challenge}
+                  busy={isJoining}
+                  onJoin={() => joinChallenge(challenge.challenge_id)}
+                  reason={data?.challenge_reasons?.[challenge.challenge_id]}
+                />
+              ))
               ) : (
                 <EmptyCard title="No active challenges" body="Challenge cards will appear here when a new block opens." />
               )}
@@ -158,6 +191,7 @@ export default function Discover() {
                   user={item}
                   onPress={() => router.push(`/profile/${item.user_id}` as any)}
                   cta={item.is_following ? "VIEW" : "FOLLOW"}
+                  reason={data?.user_reasons?.[item.user_id]}
                 />
               ))}
             </View>
@@ -170,6 +204,7 @@ export default function Discover() {
                   user={item}
                   onPress={() => router.push(`/profile/${item.user_id}` as any)}
                   cta={item.is_following ? "SCOUT" : "WATCH"}
+                  reason={data?.user_reasons?.[item.user_id]}
                 />
               ))}
             </View>
@@ -193,6 +228,7 @@ export default function Discover() {
                   key={community.community_id}
                   community={community}
                   onPress={() => router.push(`/communities/${community.community_id}` as any)}
+                  reason={data?.community_reasons?.[community.community_id]}
                 />
               ))}
             </View>
@@ -205,6 +241,7 @@ export default function Discover() {
                   user={item}
                   onPress={() => router.push(`/profile/${item.user_id}` as any)}
                   cta={item.is_following ? "VIEW" : "OPEN"}
+                  reason={data?.user_reasons?.[item.user_id]}
                 />
               ))}
             </View>
@@ -255,10 +292,12 @@ function UserCard({
   user,
   onPress,
   cta,
+  reason,
 }: {
   user: User;
   onPress: () => void;
   cta: string;
+  reason?: string;
 }) {
   return (
     <TouchableOpacity style={styles.userCard} onPress={onPress}>
@@ -272,6 +311,7 @@ function UserCard({
         <Text style={styles.userBio} numberOfLines={2}>
           {user.bio || "Training quietly, stacking wins, and building momentum."}
         </Text>
+        {!!reason && <Text style={styles.reasonText}>{reason}</Text>}
         <View style={styles.userMetaRow}>
           <MetricPill icon="trophy" text={`${user.wins} wins`} />
           <MetricPill icon="flash" text={`${user.rating} rating`} />
@@ -314,9 +354,11 @@ function LeaderboardRow({
 function CommunityCard({
   community,
   onPress,
+  reason,
 }: {
   community: Community;
   onPress: () => void;
+  reason?: string;
 }) {
   return (
     <TouchableOpacity style={styles.communityCard} onPress={onPress}>
@@ -324,6 +366,7 @@ function CommunityCard({
       <View style={styles.communityOverlay}>
         <Text style={styles.communityName}>{community.name}</Text>
         <Text style={styles.communityMeta}>{community.member_count} members</Text>
+        {!!reason && <Text style={styles.communityReason}>{reason}</Text>}
       </View>
     </TouchableOpacity>
   );
@@ -333,10 +376,12 @@ function ChallengeCard({
   challenge,
   onJoin,
   busy,
+  reason,
 }: {
   challenge: Challenge;
   onJoin: () => void;
   busy: boolean;
+  reason?: string;
 }) {
   return (
     <View style={styles.challengeCard}>
@@ -353,6 +398,7 @@ function ChallengeCard({
           </View>
         </View>
         <Text style={styles.challengeDescription}>{challenge.description}</Text>
+        {!!reason && <Text style={styles.reasonText}>{reason}</Text>}
         <View style={styles.progressTrack}>
           <View style={[styles.progressFill, { width: `${Math.max(challenge.progress_ratio * 100, 4)}%` }]} />
         </View>
@@ -426,6 +472,50 @@ const styles = StyleSheet.create({
     borderWidth: 1,
     borderColor: theme.border,
   },
+  aiHero: {
+    marginBottom: 22,
+    backgroundColor: theme.bgElevated,
+    borderRadius: 22,
+    padding: 16,
+    borderWidth: 1,
+    borderColor: theme.warning + "36",
+  },
+  aiHeroTop: { flexDirection: "row", justifyContent: "space-between", alignItems: "center", gap: 12 },
+  aiEyebrow: { color: theme.textMuted, fontSize: 11, fontWeight: "800", letterSpacing: 2 },
+  aiTitle: { color: theme.text, fontSize: 20, fontWeight: "900", marginTop: 4 },
+  aiScoreBadge: {
+    flexDirection: "row",
+    alignItems: "center",
+    gap: 6,
+    backgroundColor: theme.bgSurface,
+    borderRadius: 999,
+    paddingHorizontal: 10,
+    paddingVertical: 8,
+    borderWidth: 1,
+    borderColor: theme.border,
+  },
+  aiScoreText: { color: theme.text, fontWeight: "900", fontSize: 12 },
+  aiSummary: { color: theme.textSecondary, lineHeight: 20, marginTop: 12 },
+  aiTagRow: { gap: 8, paddingTop: 12 },
+  aiTag: {
+    backgroundColor: theme.bgSurface,
+    borderRadius: 999,
+    paddingHorizontal: 10,
+    paddingVertical: 7,
+    borderWidth: 1,
+    borderColor: theme.border,
+  },
+  aiTagText: { color: theme.text, fontWeight: "700", fontSize: 12 },
+  aiActionList: { gap: 10, marginTop: 14 },
+  aiActionCard: {
+    borderRadius: 16,
+    padding: 12,
+    backgroundColor: theme.bgSurface,
+    borderWidth: 1,
+    borderColor: theme.border,
+  },
+  aiActionTitle: { color: theme.text, fontWeight: "800", fontSize: 14 },
+  aiActionBody: { color: theme.textSecondary, lineHeight: 18, marginTop: 6, fontSize: 12 },
   searchInput: { flex: 1, color: theme.text, fontSize: 14 },
   section: { paddingHorizontal: 16, paddingTop: 22 },
   sectionHeader: { marginBottom: 12 },
@@ -467,6 +557,7 @@ const styles = StyleSheet.create({
   userName: { color: theme.text, fontSize: 16, fontWeight: "800", flexShrink: 1 },
   userHandle: { color: theme.textSecondary, fontSize: 12 },
   userBio: { color: theme.textSecondary, fontSize: 12, lineHeight: 18, marginTop: 6 },
+  reasonText: { color: theme.warning, fontSize: 12, lineHeight: 18, marginTop: 8, fontWeight: "700" },
   userMetaRow: { flexDirection: "row", flexWrap: "wrap", gap: 6, marginTop: 10 },
   metricPill: {
     flexDirection: "row",
@@ -530,6 +621,7 @@ const styles = StyleSheet.create({
   },
   communityName: { color: "#fff", fontSize: 18, fontWeight: "900" },
   communityMeta: { color: "#f5f5f5", marginTop: 4, fontSize: 12 },
+  communityReason: { color: "rgba(255,255,255,0.86)", marginTop: 8, fontSize: 12, lineHeight: 18 },
   challengeCard: {
     backgroundColor: theme.bgElevated,
     borderRadius: 20,

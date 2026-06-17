@@ -16,6 +16,7 @@ import {
   ChatLibraryItem,
   LeaderboardPayload,
   LiveSession,
+  LiveRoomAnalytics,
   MessageRequest,
   MetricEntry,
   MetricsSummary,
@@ -1118,6 +1119,7 @@ export const apiSlice = createApi({
       }),
       invalidatesTags: [
         { type: "Metrics", id: "LIST" },
+        { type: "Metrics", id: "SUMMARY" },
         { type: "Workouts", id: "SUMMARY" },
         { type: "Discover", id: "HOME" },
       ],
@@ -1125,6 +1127,10 @@ export const apiSlice = createApi({
     getMetricsSummary: builder.query<MetricsSummary, void>({
       query: () => ({ url: "/metrics/summary" }),
       providesTags: [{ type: "Metrics", id: "SUMMARY" }],
+    }),
+    getLiveRoomAnalytics: builder.query<LiveRoomAnalytics, { roomType: "live" | "stage"; roomId: string }>({
+      query: ({ roomType, roomId }) => ({ url: `/live-chat/${roomType}/${roomId}/analytics` }),
+      providesTags: (_result, _error, { roomType, roomId }) => [{ type: "Live", id: `analytics:${roomType}:${roomId}` }],
     }),
     getWorkoutsPage: builder.query<PaginatedResponse<WorkoutEntry>, { offset?: number; limit?: number } | void>({
       query: (arg) => ({
@@ -1909,6 +1915,7 @@ export const {
   useGetLeaderboardQuery,
   useGetLiveFeedQuery,
   useGetLiveGuestRequestsQuery,
+  useGetLiveRoomAnalyticsQuery,
   useGetLiveSessionQuery,
   useGetLiveStreamAccessQuery,
   useGetLiveStagesQuery,

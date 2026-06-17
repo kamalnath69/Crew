@@ -11,6 +11,7 @@ from app.db import db
 from app.dependencies import get_current_user, optional_user
 from app.schemas import LiveGuestRespondBody, LiveStartBody
 from app.security import decode_token
+from app.services.ai_features import build_live_room_ai_analytics
 from app.services.crypto import encrypt_text
 from app.services.integrations import agora_expiry_timestamp, env_set, send_push
 from app.services.recommendations import rank_live_sessions_for_user
@@ -145,6 +146,17 @@ async def sync_live_viewer_count(live_id: str) -> None:
         {"live_id": live_id},
         {"$set": {"viewer_count": manager.viewer_count(room_key("live", live_id))}},
     )
+
+
+async def recent_room_comments(room_type: str, room_id: str, *, limit: int = 80) -> list[dict]:
+    comments: list[dict] = []
+    async for comment in db.live_comments.find(
+        {"room_type": room_type, "room_id": room_id},
+        {"_id": 0},
+    ).sort("created_at", -1).limit(limit):
+        comments.append(comment)
+    comments.reverse()
+    return comments
 
 
 @router.post("/live/start")
@@ -329,11 +341,26 @@ async def list_live_room_comments(room_type: str, room_id: str, user=Depends(get
     room = await ensure_room_available(room_type, room_id)
     if room_type == "live" and not await can_view_user_live(room["host_id"], user):
         raise HTTPException(403, "Private live")
-    comments = []
-    async for comment in db.live_comments.find({"room_type": room_type, "room_id": room_id}, {"_id": 0}).sort("created_at", -1).limit(60):
-        comments.append(comment)
-    comments.reverse()
+    comments = await recent_room_comments(room_type, room_id, limit=60)
     return [await serialize_live_comment(comment) for comment in comments]
+
+
+@router.get("/live-chat/{room_type}/{room_id}/analytics")
+async def live_room_analytics(room_type: str, room_id: str, user=Depends(get_current_user)):
+    room = await ensure_room_available(room_type, room_id)
+    if room_type == "live" and not await can_view_user_live(room["host_id"], user):
+        raise HTTPException(403, "Private live")
+    comments = await recent_room_comments(room_type, room_id, limit=80)
+    entity = room["entity"]
+    analytics = build_live_room_ai_analytics(
+        room_type,
+        room_id,
+        comments,
+        viewer_count=manager.viewer_count(room_key(room_type, room_id)) if room_type == "live" else 0,
+        like_count=int(entity.get("like_count", 0) or 0) if room_type == "live" else 0,
+        comment_count=int(entity.get("comment_count", 0) or len(comments) or 0),
+    )
+    return analytics
 
 
 @router.websocket("/ws/live-chat/{room_type}/{room_id}")
@@ -364,10 +391,7 @@ async def live_room_socket(websocket: WebSocket, room_type: str, room_id: str, t
         await sync_live_viewer_count(room_id)
 
     room_entity = room["entity"]
-    comments = []
-    async for comment in db.live_comments.find({"room_type": room_type, "room_id": room_id}, {"_id": 0}).sort("created_at", -1).limit(40):
-        comments.append(comment)
-    comments.reverse()
+    comments = await recent_room_comments(room_type, room_id, limit=40)
     pinned_comment = None
     pinned_comment_id = room_entity.get("pinned_comment_id")
     if pinned_comment_id:

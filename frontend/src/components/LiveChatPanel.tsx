@@ -13,6 +13,7 @@ import { Ionicons } from "@expo/vector-icons";
 import { LiveComment, User, WS_BASE_URL, api, tokenStore } from "../lib/api";
 import { reactionMeta, theme } from "../theme";
 import { useAuth } from "../lib/auth";
+import { useGetLiveRoomAnalyticsQuery } from "../store/apiSlice";
 
 type Props = {
   roomType: "live" | "stage";
@@ -71,6 +72,10 @@ export function LiveChatPanel({
   const onReactionBurstRef = useRef(onReactionBurst);
   const onGuestRequestCreatedRef = useRef(onGuestRequestCreated);
   const onGuestStateChangeRef = useRef(onGuestStateChange);
+  const { data: analytics } = useGetLiveRoomAnalyticsQuery(
+    { roomType, roomId },
+    { skip: !roomId, pollingInterval: 15000, refetchOnFocus: true, refetchOnReconnect: true }
+  );
 
   const sortedComments = useMemo(
     () =>
@@ -276,6 +281,38 @@ export function LiveChatPanel({
         </View>
       )}
 
+      {!!analytics && (
+        <View style={styles.analyticsCard}>
+          <View style={styles.analyticsHeader}>
+            <View>
+              <Text style={styles.analyticsEyebrow}>AI CROWD READ</Text>
+              <Text style={styles.analyticsTitle}>{analytics.audience_vibe} room</Text>
+            </View>
+            <View style={styles.analyticsScoreRow}>
+              <View style={styles.analyticsScorePill}>
+                <Ionicons name="pulse" size={13} color={theme.primary} />
+                <Text style={styles.analyticsScoreText}>{analytics.engagement_score}</Text>
+              </View>
+              <View style={styles.analyticsScorePill}>
+                <Ionicons name="happy-outline" size={13} color={theme.success} />
+                <Text style={styles.analyticsScoreText}>{analytics.sentiment_score}</Text>
+              </View>
+            </View>
+          </View>
+          {!!analytics.top_topics.length && (
+            <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={styles.analyticsChipRow}>
+              {analytics.top_topics.map((topic) => (
+                <View key={topic.label} style={styles.analyticsChip}>
+                  <Text style={styles.analyticsChipText}>{topic.label}</Text>
+                  <Text style={styles.analyticsChipCount}>{topic.count}</Text>
+                </View>
+              ))}
+            </ScrollView>
+          )}
+          {!!analytics.host_suggestions[0] && <Text style={styles.analyticsHint}>{analytics.host_suggestions[0]}</Text>}
+        </View>
+      )}
+
       <ScrollView style={styles.commentList} contentContainerStyle={styles.commentListContent}>
         {loading ? (
           <ActivityIndicator color={theme.primary} />
@@ -369,6 +406,45 @@ const styles = StyleSheet.create({
   },
   pinnedLabel: { color: theme.warning, fontWeight: "900", fontSize: 11, letterSpacing: 1 },
   pinnedText: { color: theme.text, marginTop: 3, lineHeight: 18, fontSize: 13 },
+  analyticsCard: {
+    borderRadius: 16,
+    padding: 12,
+    marginBottom: 10,
+    backgroundColor: theme.primary + "0F",
+    borderWidth: 1,
+    borderColor: theme.primary + "33",
+  },
+  analyticsHeader: { flexDirection: "row", alignItems: "center", justifyContent: "space-between", gap: 10 },
+  analyticsEyebrow: { color: theme.textMuted, fontWeight: "900", fontSize: 10, letterSpacing: 1.8 },
+  analyticsTitle: { color: theme.text, fontWeight: "900", fontSize: 16, marginTop: 4 },
+  analyticsScoreRow: { flexDirection: "row", alignItems: "center", gap: 8 },
+  analyticsScorePill: {
+    flexDirection: "row",
+    alignItems: "center",
+    gap: 5,
+    paddingHorizontal: 10,
+    paddingVertical: 7,
+    borderRadius: 999,
+    backgroundColor: theme.bgElevated,
+    borderWidth: 1,
+    borderColor: theme.border,
+  },
+  analyticsScoreText: { color: theme.text, fontWeight: "800", fontSize: 12 },
+  analyticsChipRow: { gap: 8, paddingTop: 10 },
+  analyticsChip: {
+    flexDirection: "row",
+    alignItems: "center",
+    gap: 6,
+    borderRadius: 999,
+    paddingHorizontal: 10,
+    paddingVertical: 7,
+    backgroundColor: theme.bgElevated,
+    borderWidth: 1,
+    borderColor: theme.border,
+  },
+  analyticsChipText: { color: theme.text, fontWeight: "700", fontSize: 12 },
+  analyticsChipCount: { color: theme.primary, fontWeight: "900", fontSize: 12 },
+  analyticsHint: { color: theme.textSecondary, marginTop: 10, lineHeight: 18, fontSize: 12 },
   commentList: { maxHeight: 220 },
   commentListContent: { gap: 8, paddingVertical: 4 },
   commentBubble: {

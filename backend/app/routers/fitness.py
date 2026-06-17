@@ -6,6 +6,7 @@ from fastapi import APIRouter, Depends, HTTPException
 
 from app.db import db
 from app.dependencies import get_current_user
+from app.services.ai_features import build_metrics_ai_insights
 from app.services.serializers import build_user_public, compute_user_rating_bundle, serialize_community
 from app.utils import now_utc
 
@@ -118,6 +119,41 @@ async def _serialize_challenge(challenge: dict, user: dict) -> dict:
     return challenge
 
 
+def _recommendation_reason(candidate: dict, current_user: dict, following_ids: set[str]) -> str:
+    shared_goals = set(candidate.get("goals", [])) & set(current_user.get("goals", []))
+    if candidate["user_id"] in following_ids:
+        return "Already in your circle, so the model treats this as a proven signal rather than a cold recommendation."
+    if candidate.get("is_trainer") and shared_goals:
+        return f"Trainer overlap on {next(iter(shared_goals)).lower()} makes this a strong coaching match."
+    if candidate.get("tier") == current_user.get("tier") and shared_goals:
+        return f"Same tier and shared {next(iter(shared_goals)).lower()} goals make this a high-probability rival fit."
+    if candidate.get("is_trainer"):
+        return "Higher-trust trainer profile that can sharpen your current training block."
+    if shared_goals:
+        return f"Shared {next(iter(shared_goals)).lower()} goals pushed this profile up the recommendation stack."
+    return "The model sees this as a useful stretch connection based on tier, wins, and profile momentum."
+
+
+def _challenge_reason(challenge: dict, workouts_this_week: int, joined_challenges: int) -> str:
+    metric_type = challenge.get("metric_type", "")
+    if metric_type == "metrics_logged":
+        return "Good fit if you want tighter body-comp feedback and more consistent check-ins."
+    if metric_type == "workouts_completed" and workouts_this_week < 4:
+        return "The model picked this because a short-term consistency target should be achievable from your current pace."
+    if metric_type == "workout_minutes":
+        return "Volume-focused challenge that can increase your weekly training signal without changing the whole plan."
+    if joined_challenges == 0:
+        return "Low-friction first challenge to build accountability quickly."
+    return "Recommended because it complements your recent activity pattern."
+
+
+def _community_reason(community: dict, user: dict) -> str:
+    goals = [goal.lower() for goal in user.get("goals", [])]
+    if goals:
+        return f"Active room with enough member density to surface more {goals[0]} conversations."
+    return "High-activity community that should improve your discovery quality fast."
+
+
 @router.get("/discover/insights")
 async def discover_insights(user=Depends(get_current_user)):
     following_ids = {
@@ -179,6 +215,45 @@ async def discover_insights(user=Depends(get_current_user)):
     leaderboard_rows.sort(key=lambda athlete: athlete.get("_sort_rating", 0), reverse=True)
     leaderboard_rows = [{k: v for k, v in athlete.items() if not k.startswith("_sort_")} for athlete in leaderboard_rows[:5]]
 
+    user_reasons: dict[str, str] = {}
+    for item in candidates[:8]:
+        user_reasons[item["user_id"]] = _recommendation_reason(item, user, following_ids)
+
+    challenge_reasons = {
+        challenge["challenge_id"]: _challenge_reason(challenge, workouts_this_week, joined_challenges)
+        for challenge in challenges
+    }
+    community_reasons = {
+        item["community_id"]: _community_reason(item, user)
+        for item in communities[:4]
+    }
+    top_goal = next(iter(user.get("goals", []) or []), "consistency").lower()
+    ai_brief = {
+        "summary": (
+            f"Your discovery model is leaning toward {top_goal}-aligned rivals and coaches, "
+            f"with {workouts_this_week} workouts and a {streak_days}-day streak shaping the ranking."
+        ),
+        "energy_score": min(100, 35 + workouts_this_week * 10 + min(streak_days, 5) * 7 + joined_challenges * 6),
+        "focus_tags": [goal for goal in (user.get("goals", []) or [])[:3]] or ["Consistency", "Recovery", "Community"],
+        "smart_actions": [
+            {
+                "title": "Scout a rival",
+                "body": "Open a same-tier athlete and compare their momentum markers to your current phase.",
+                "route": "/discover",
+            },
+            {
+                "title": "Join one challenge",
+                "body": "The recommendation engine performs better once it sees which accountability loops you actually opt into.",
+                "route": "/metrics",
+            },
+            {
+                "title": "Tighten your graph",
+                "body": "One more metric check-in will improve both coaching and discovery recommendations.",
+                "route": "/metrics",
+            },
+        ],
+    }
+
     return {
         "highlights": {
             "active_streak_days": streak_days,
@@ -186,6 +261,10 @@ async def discover_insights(user=Depends(get_current_user)):
             "latest_weight_kg": latest_metric.get("weight_kg") if latest_metric else None,
             "joined_challenges": joined_challenges,
         },
+        "ai_brief": ai_brief,
+        "user_reasons": user_reasons,
+        "challenge_reasons": challenge_reasons,
+        "community_reasons": community_reasons,
         "recommended_users": [{k: v for k, v in item.items() if not k.startswith("_sort_")} for item in candidates[:6]],
         "trainer_spotlight": [{k: v for k, v in item.items() if not k.startswith("_sort_")} for item in trainer_spotlight],
         "rival_spotlight": [{k: v for k, v in item.items() if not k.startswith("_sort_")} for item in rival_spotlight],
@@ -305,6 +384,9 @@ async def metrics_summary(user=Depends(get_current_user)):
     metrics = []
     async for metric in db.metrics.find({"user_id": user["user_id"]}, {"_id": 0}).sort("created_at", 1):
         metrics.append(metric)
+    workouts = []
+    async for workout in db.workouts.find({"user_id": user["user_id"]}, {"_id": 0, "created_at": 1}).sort("created_at", -1).limit(40):
+        workouts.append(workout)
 
     latest = metrics[-1] if metrics else None
     previous = metrics[-2] if len(metrics) > 1 else None
@@ -334,6 +416,7 @@ async def metrics_summary(user=Depends(get_current_user)):
         "entries_count": len(metrics),
         "entries_last_30_days": monthly_count,
         "logging_streak_days": streak,
+        "ai_insights": build_metrics_ai_insights(metrics, workouts),
         "change_since_start": {
             "weight_kg": (
                 round((latest.get("weight_kg") or 0) - (first.get("weight_kg") or 0), 1)

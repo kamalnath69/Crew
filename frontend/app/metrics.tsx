@@ -130,6 +130,60 @@ export default function Metrics() {
           </Text>
         </View>
 
+        {!!summary?.ai_insights && (
+          <View style={styles.aiCard}>
+            <View style={styles.aiHeader}>
+              <View style={{ flex: 1 }}>
+                <Text style={styles.aiEyebrow}>AI COACH</Text>
+                <Text style={styles.aiTitle}>Momentum {summary.ai_insights.momentum_score}/100</Text>
+              </View>
+              <View style={styles.aiScoreStack}>
+                <View style={styles.aiScoreBadge}>
+                  <Ionicons name="flash" size={14} color={theme.primary} />
+                  <Text style={styles.aiScoreText}>{summary.ai_insights.momentum_score}</Text>
+                </View>
+                <View style={styles.aiScoreBadge}>
+                  <Ionicons name="analytics" size={14} color={theme.success} />
+                  <Text style={styles.aiScoreText}>{summary.ai_insights.consistency_score}</Text>
+                </View>
+              </View>
+            </View>
+            <Text style={styles.aiSummary}>{summary.ai_insights.summary}</Text>
+            {!!summary.ai_insights.wins.length && (
+              <View style={styles.aiListBlock}>
+                {summary.ai_insights.wins.map((item) => (
+                  <View key={item} style={styles.aiListRow}>
+                    <Ionicons name="checkmark-circle" size={16} color={theme.success} />
+                    <Text style={styles.aiListText}>{item}</Text>
+                  </View>
+                ))}
+              </View>
+            )}
+            {!!summary.ai_insights.recommendations.length && (
+              <View style={styles.aiTipBox}>
+                <Text style={styles.aiTipTitle}>AI recommendations</Text>
+                {summary.ai_insights.recommendations.map((item) => (
+                  <Text key={item} style={styles.aiTipText}>• {item}</Text>
+                ))}
+              </View>
+            )}
+            {!!summary.ai_insights.risk_flags.length && (
+              <View style={styles.aiRiskWrap}>
+                {summary.ai_insights.risk_flags.map((flag) => (
+                  <View key={flag.title} style={styles.aiRiskCard}>
+                    <Text style={styles.aiRiskTitle}>{flag.title}</Text>
+                    <Text style={styles.aiRiskText}>{flag.detail}</Text>
+                  </View>
+                ))}
+              </View>
+            )}
+            <View style={styles.aiMilestone}>
+              <Ionicons name="flag" size={15} color={theme.warning} />
+              <Text style={styles.aiMilestoneText}>{summary.ai_insights.next_milestone}</Text>
+            </View>
+          </View>
+        )}
+
         <View style={styles.statGrid}>
           <StatTile label="Logging streak" value={`${summary?.logging_streak_days ?? 0}d`} icon="flame" color={theme.primary} />
           <StatTile label="30-day entries" value={`${summary?.entries_last_30_days ?? 0}`} icon="calendar" color={theme.secondary} />
@@ -356,6 +410,57 @@ const styles = StyleSheet.create({
   heroEyebrow: { color: theme.textMuted, fontSize: 11, letterSpacing: 2, fontWeight: "800" },
   heroTitle: { color: theme.text, fontSize: 32, fontWeight: "900", marginTop: 8 },
   heroSub: { color: theme.textSecondary, marginTop: 8, lineHeight: 20 },
+  aiCard: {
+    marginTop: 14,
+    backgroundColor: theme.bgElevated,
+    borderRadius: 22,
+    padding: 16,
+    borderWidth: 1,
+    borderColor: theme.primary + "33",
+  },
+  aiHeader: { flexDirection: "row", alignItems: "center", justifyContent: "space-between", gap: 12 },
+  aiEyebrow: { color: theme.textMuted, fontSize: 11, letterSpacing: 2, fontWeight: "800" },
+  aiTitle: { color: theme.text, fontSize: 20, fontWeight: "900", marginTop: 6 },
+  aiScoreStack: { gap: 8 },
+  aiScoreBadge: {
+    flexDirection: "row",
+    alignItems: "center",
+    gap: 6,
+    alignSelf: "flex-end",
+    backgroundColor: theme.bgSurface,
+    borderRadius: 999,
+    paddingHorizontal: 10,
+    paddingVertical: 7,
+    borderWidth: 1,
+    borderColor: theme.border,
+  },
+  aiScoreText: { color: theme.text, fontWeight: "900", fontSize: 12 },
+  aiSummary: { color: theme.textSecondary, marginTop: 12, lineHeight: 20 },
+  aiListBlock: { gap: 10, marginTop: 14 },
+  aiListRow: { flexDirection: "row", gap: 8, alignItems: "flex-start" },
+  aiListText: { flex: 1, color: theme.text, lineHeight: 18, fontSize: 13 },
+  aiTipBox: {
+    marginTop: 14,
+    padding: 12,
+    borderRadius: 16,
+    backgroundColor: theme.bgSurface,
+    borderWidth: 1,
+    borderColor: theme.border,
+  },
+  aiTipTitle: { color: theme.text, fontWeight: "800", marginBottom: 6 },
+  aiTipText: { color: theme.textSecondary, lineHeight: 18, fontSize: 12 },
+  aiRiskWrap: { gap: 10, marginTop: 14 },
+  aiRiskCard: {
+    borderRadius: 16,
+    padding: 12,
+    backgroundColor: theme.warning + "12",
+    borderWidth: 1,
+    borderColor: theme.warning + "35",
+  },
+  aiRiskTitle: { color: theme.warning, fontWeight: "900", fontSize: 12, letterSpacing: 1.1 },
+  aiRiskText: { color: theme.text, marginTop: 6, lineHeight: 18, fontSize: 12 },
+  aiMilestone: { flexDirection: "row", gap: 8, alignItems: "center", marginTop: 14 },
+  aiMilestoneText: { flex: 1, color: theme.text, lineHeight: 18, fontSize: 13, fontWeight: "700" },
   statGrid: { flexDirection: "row", flexWrap: "wrap", gap: 10, marginTop: 14 },
   statTile: {
     width: "47%",

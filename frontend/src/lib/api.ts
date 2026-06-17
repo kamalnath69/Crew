@@ -376,6 +376,19 @@ export type DiscoverInsights = {
     latest_weight_kg?: number | null;
     joined_challenges: number;
   };
+  ai_brief?: {
+    summary: string;
+    energy_score: number;
+    focus_tags: string[];
+    smart_actions: Array<{
+      title: string;
+      body: string;
+      route: string;
+    }>;
+  };
+  user_reasons?: Record<string, string>;
+  challenge_reasons?: Record<string, string>;
+  community_reasons?: Record<string, string>;
   recommended_users: User[];
   trainer_spotlight: User[];
   rival_spotlight: User[];
@@ -396,6 +409,19 @@ export type MetricsSummary = {
   entries_count: number;
   entries_last_30_days: number;
   logging_streak_days: number;
+  ai_insights?: {
+    momentum_score: number;
+    consistency_score: number;
+    summary: string;
+    wins: string[];
+    recommendations: string[];
+    risk_flags: Array<{
+      title: string;
+      detail: string;
+      severity: "low" | "medium" | "high";
+    }>;
+    next_milestone: string;
+  };
   change_since_start: {
     weight_kg?: number | null;
     body_fat?: number | null;
@@ -489,6 +515,26 @@ export type LiveComment = {
   text: string;
   created_at: string | null;
   author: User | null;
+};
+
+export type LiveRoomAnalytics = {
+  room_type: "live" | "stage";
+  room_id: string;
+  sample_size: number;
+  audience_vibe: string;
+  sentiment_score: number;
+  engagement_score: number;
+  top_topics: Array<{
+    label: string;
+    count: number;
+  }>;
+  audience_intents: Array<{
+    label: string;
+    count: number;
+  }>;
+  host_suggestions: string[];
+  moderation_notes: string[];
+  highlight_comment?: string | null;
 };
 
 export type Chat = {
