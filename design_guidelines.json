@@ -1,0 +1,148 @@
+{
+  "project_name": "Premium Fitness Social App",
+  "theme": "Dark",
+  "archetype": "Archetype 2: The Performance Pro (Elite Athleticism & Precision)",
+  "emotional_tone": "Aggressive, competitive, elite, premium, high-energy",
+  "design_philosophy": "Tactical Minimalism. High-visibility 'Command Center' look for the gym and live competitions. UFC/Boxing broadcast aesthetic combined with Instagram's polish and Strava's athletic data identity.",
+  "colors": {
+    "background": {
+      "base": "#0A0A0A",
+      "elevated": "#121212",
+      "surface": "#1A1A1A",
+      "overlay": "rgba(0, 0, 0, 0.85)"
+    },
+    "text": {
+      "primary": "#FFFFFF",
+      "secondary": "#8E8E93",
+      "muted": "#525252"
+    },
+    "accents": {
+      "primary": "#FF3B30",
+      "secondary": "#007AFF",
+      "success": "#34C759",
+      "warning": "#FFD60A"
+    },
+    "tiers": {
+      "beginner": "#007AFF",
+      "intermediate": "#34C759",
+      "advanced": "#FF3B30",
+      "elite": "#FFD60A"
+    },
+    "reactions": {
+      "thumbs_up": "#007AFF",
+      "heart": "#FF2D55",
+      "fire": "#FF9500",
+      "beast_mode": "#FF3B30"
+    }
+  },
+  "typography": {
+    "heading_font": "Bebas Neue",
+    "body_font": "Manrope",
+    "rules": {
+      "h1": "text-5xl sm:text-6xl uppercase tracking-normal leading-none font-bold text-white",
+      "h2": "text-3xl sm:text-4xl uppercase tracking-wide leading-tight font-bold text-white",
+      "h3": "text-xl sm:text-2xl uppercase tracking-wider font-semibold text-white",
+      "body": "text-base font-normal tracking-wide text-neutral-300",
+      "labels": "text-xs font-bold uppercase tracking-[0.2em] text-neutral-400"
+    }
+  },
+  "layout_and_spacing": {
+    "philosophy": "Mobile-first, dense and compact data visualization with cinematic full-bleed media layouts for social features.",
+    "container_padding": "px-4 sm:px-6",
+    "border_radius": {
+      "cards": "rounded-2xl",
+      "buttons": "rounded-full",
+      "badges": "rounded-md"
+    },
+    "borders": "1px solid border-neutral-800",
+    "glassmorphism": "backdrop-blur-xl bg-black/70 border-t border-white/10"
+  },
+  "components": {
+    "bottom_navigation": {
+      "style": "Fixed bottom, glassmorphism, floating or edge-to-edge. Active state highlighted by neon accent dot or colored icon."
+    },
+    "social_feed": {
+      "post_card": "Full-width media, no horizontal margin. Profile header layered on top or directly above. Reaction bar anchored below with 4 distinct action buttons.",
+      "reactions_bar": "Flex row, space-between. Icons should glow slightly on active state.",
+      "reels_feed": "100dvh vertical snap scrolling. Absolute positioned right-side action buttons. Bottom heavy gradient (black to transparent) for text legibility."
+    },
+    "stage_mode": {
+      "aesthetic": "UFC/Boxing broadcast style. Split screen or Picture-in-Picture.",
+      "background": "Cinematic volumetric spotlighting, dark gym/ring aesthetic.",
+      "overlays": "High contrast neon scorecards. Red corner vs Blue corner styling.",
+      "live_rating": "Real-time slider or progress bar at the bottom, dynamically shifting between competitor colors based on viewer votes."
+    },
+    "user_profile": {
+      "header": "Avatar overlapping cover image. High-visibility tier badge (Beginner/Intermediate/Advanced/Elite) explicitly displayed next to username.",
+      "stats_row": "Bento grid styling for 'Win Count', 'Crew', 'Workouts'.",
+      "content_tabs": "Posts Grid, Reels, Stats, Live Schedule."
+    },
+    "workout_graphs": {
+      "style": "Minimalist dark mode line/bar charts. Glowing neon lines (Electric Blaze or Volt Blue). No grid lines except subtle horizontal dividers."
+    },
+    "buttons": {
+      "primary": "bg-[#FF3B30] text-white font-bold uppercase tracking-wider py-3 px-6 rounded-full shadow-[0_0_15px_rgba(255,59,48,0.4)]",
+      "secondary": "bg-[#1A1A1A] text-white border border-[#333333] font-bold uppercase py-3 px-6 rounded-full hover:bg-[#222222]"
+    }
+  },
+  "icons_and_assets": {
+    "library": "phosphor-icons/react (Duotone or Fill for active states, Bold for outlines)",
+    "reactions_mapping": {
+      "thumbs_up": "ThumbsUp",
+      "heart": "Heart",
+      "fire": "Fire",
+      "beast_mode": "PawPrint or Lightning"
+    },
+    "image_urls": [
+      {
+        "category": "reels_workout_1",
+        "url": "https://images.pexels.com/photos/4720796/pexels-photo-4720796.jpeg?auto=compress&cs=tinysrgb&dpr=2&h=650&w=940",
+        "description": "Athletic man engaging in a battle rope workout. Use for Reels or Video Feed placeholders."
+      },
+      {
+        "category": "reels_workout_2",
+        "url": "https://images.pexels.com/photos/17840/pexels-photo.jpg?auto=compress&cs=tinysrgb&dpr=2&h=650&w=940",
+        "description": "Muscular man lifting heavy weights. Use for Workout post placeholder."
+      },
+      {
+        "category": "user_avatar_main",
+        "url": "https://images.pexels.com/photos/10960029/pexels-photo-10960029.jpeg?auto=compress&cs=tinysrgb&dpr=2&h=650&w=940",
+        "description": "Tattooed man adjusting wrist wraps. Main user profile picture."
+      },
+      {
+        "category": "user_avatar_rival",
+        "url": "https://images.pexels.com/photos/3912944/pexels-photo-3912944.jpeg?auto=compress&cs=tinysrgb&dpr=2&h=650&w=940",
+        "description": "Male gym trainer under neon lights. Rival user for Stage Mode."
+      },
+      {
+        "category": "stage_mode_background",
+        "url": "https://images.pexels.com/photos/9968139/pexels-photo-9968139.jpeg?auto=compress&cs=tinysrgb&dpr=2&h=650&w=940",
+        "description": "Empty boxing ring with moody lighting. Perfect background for Stage Mode lobby or live background placeholder."
+      },
+      {
+        "category": "social_post_1",
+        "url": "https://images.unsplash.com/photo-1628935291759-bbaf33a66dc6?crop=entropy&cs=srgb&fm=jpg&ixid=M3w4NjA0MTJ8MHwxfHNlYXJjaHwyfHxmaXRuZXNzJTIwdHJhaW5lciUyMHBvcnRyYWl0fGVufDB8fHx8MTc3NzI3MDY5N3ww&ixlib=rb-4.1.0&q=85",
+        "description": "Man in blue shirt resting on bench press. Standard social feed post image."
+      }
+    ]
+  },
+  "motion_and_interactions": {
+    "navigation": "Smooth sliding transitions between tabs.",
+    "reactions": "Spring-based popping animation when a reaction is tapped. 'Beast Mode' should trigger a screen-shake or intense haptic feedback representation.",
+    "stage_mode": "Live scoring bar should smoothly interpolate (e.g., using Framer Motion spring physics) to feel alive and constantly updating."
+  },
+  "accessibility_and_testing": {
+    "contrast": "Ensure pure white text on dark grey/black backgrounds meets APCA guidelines.",
+    "testing_attributes": "All interactive elements (tabs, reaction buttons, follow/join crew buttons, live stage join) MUST include 'data-testid' (e.g., data-testid='reaction-beast-mode-button')."
+  },
+  "instructions_to_main_agent": [
+    "Use Tailwind CSS for all styling, adhering to the color palette defined above.",
+    "Import and use Bebas Neue for all H1/H2 components, ensuring they are uppercase.",
+    "Install and use @phosphor-icons/react for the UI icons, matching the 'athletic' aesthetic.",
+    "For the Stage Mode layout, construct a split-screen or stacked video view mimicking a UFC broadcast (use red/blue accents for Player A and Player B). Overlay scorecards absolutely.",
+    "Replace generic terms like 'Followers' with 'Crew' across the UI.",
+    "Avoid Shadcn card borders on feed posts; allow images to bleed edge-to-edge.",
+    "For data tracking graphs, use Recharts with customized dark mode styling (no grids, glowing lines).",
+    "Use the provided Unsplash/Pexels URLs exclusively for all mock images—NO PLACEHOLDERS (like via.placeholder.com)."
+  ]
+}

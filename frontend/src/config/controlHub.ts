@@ -1,0 +1,125 @@
+export const CONTROL_HUB_COPY = {
+  hubTitle: "Control Hub",
+  hubSubtitle: "Tune your identity, privacy, alerts, and platform controls from one place.",
+  quickAccessTitle: "Quick Access",
+  sectionTitle: "Settings Suite",
+  names: {
+    controlHub: "Control Hub",
+    profileIdentity: "Profile & Identity",
+    security: "Security",
+    privacy: "Privacy",
+    inbox: "Messages & Calls",
+    alerts: "Notifications",
+    discovery: "Discovery Preferences",
+    proTools: "Pro Tools",
+    history: "History & Archive",
+    safety: "Safety Controls",
+    billing: "Billing & Purchases",
+    focus: "Wellness & Focus",
+    accessibility: "Language & Accessibility",
+    support: "Support Center",
+    sessions: "Sessions & Sign-In",
+    shortcuts: "Quick Launcher",
+    verifiedProfile: "Verified Profile",
+  },
+};
+
+export const CONTROL_HUB_SECTIONS = [
+  {
+    key: "shortcuts",
+    title: CONTROL_HUB_COPY.names.shortcuts,
+    description: "Customize the floating four-slot shortcut launcher that hovers above the tab bar.",
+    icon: "sparkles-outline",
+  },
+  {
+    key: "profile",
+    title: CONTROL_HUB_COPY.names.profileIdentity,
+    description: "Personal details, account type, profile category, and verified profile status.",
+    icon: "person-circle-outline",
+  },
+  {
+    key: "security",
+    title: CONTROL_HUB_COPY.names.security,
+    description: "Password, security review, two-step protection, and trusted access.",
+    icon: "shield-checkmark-outline",
+  },
+  {
+    key: "privacy",
+    title: CONTROL_HUB_COPY.names.privacy,
+    description: "Profile visibility, interactions, tagging, mentions, and remix rules.",
+    icon: "lock-closed-outline",
+  },
+  {
+    key: "inbox",
+    title: CONTROL_HUB_COPY.names.inbox,
+    description: "Inbox requests, group adds, and conversation receipts.",
+    icon: "chatbubbles-outline",
+  },
+  {
+    key: "alerts",
+    title: CONTROL_HUB_COPY.names.alerts,
+    description: "Push, email, live-room, and promo alert preferences.",
+    icon: "notifications-outline",
+  },
+  {
+    key: "discovery",
+    title: CONTROL_HUB_COPY.names.discovery,
+    description: "Content sensitivity, autoplay, and discovery tuning.",
+    icon: "compass-outline",
+  },
+  {
+    key: "pro-tools",
+    title: CONTROL_HUB_COPY.names.proTools,
+    description: "Creator and business controls, partner tools, and quick replies.",
+    icon: "briefcase-outline",
+  },
+  {
+    key: "history",
+    title: CONTROL_HUB_COPY.names.history,
+    description: "Saved items, activity, training logs, and personal archive shortcuts.",
+    icon: "archive-outline",
+  },
+  {
+    key: "safety",
+    title: CONTROL_HUB_COPY.names.safety,
+    description: "Platform status, blocked profiles, muted spaces, and account safeguards.",
+    icon: "ban-outline",
+  },
+  {
+    key: "billing",
+    title: CONTROL_HUB_COPY.names.billing,
+    description: "Plans, purchases, payout-ready profile details, and payment shortcuts.",
+    icon: "card-outline",
+  },
+  {
+    key: "focus",
+    title: CONTROL_HUB_COPY.names.focus,
+    description: "Focus mode, daily reminders, data saver, and upload quality.",
+    icon: "time-outline",
+  },
+  {
+    key: "accessibility",
+    title: CONTROL_HUB_COPY.names.accessibility,
+    description: "Captions, motion, language, and readability preferences.",
+    icon: "accessibility-outline",
+  },
+  {
+    key: "support",
+    title: CONTROL_HUB_COPY.names.support,
+    description: "Report issues, review account standing, and find help.",
+    icon: "help-circle-outline",
+  },
+  {
+    key: "sessions",
+    title: CONTROL_HUB_COPY.names.sessions,
+    description: "Add account planning, active sign-in, sign-out, and account removal.",
+    icon: "key-outline",
+  },
+] as const;
+
+export const COPYRIGHT_SAFE_PLATFORM_LABELS = {
+  instagram: { label: "Photo Feed", placeholder: "Photo feed handle", icon: "images-outline" },
+  tiktok: { label: "Short Video", placeholder: "Short video handle", icon: "film-outline" },
+  youtube: { label: "Video Channel", placeholder: "Video channel name", icon: "videocam-outline" },
+  x: { label: "Public Handle", placeholder: "Public handle", icon: "at" },
+};

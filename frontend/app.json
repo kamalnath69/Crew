@@ -1,0 +1,56 @@
+{
+  "expo": {
+    "name": "Crew",
+    "slug": "frontend",
+    "version": "1.0.0",
+    "orientation": "portrait",
+    "icon": "./assets/images/crew-mark.png",
+    "scheme": "crew",
+    "userInterfaceStyle": "automatic",
+    "newArchEnabled": true,
+    "ios": {
+      "bundleIdentifier": "com.crew.app",
+      "supportsTablet": true,
+      "infoPlist": {
+        "NSCameraUsageDescription": "Crew needs camera access so you can go live in stage battles.",
+        "NSMicrophoneUsageDescription": "Crew needs microphone access so your live stage audio can be heard."
+      }
+    },
+    "android": {
+      "package": "com.crew.app",
+      "adaptiveIcon": {
+        "foregroundImage": "./assets/images/crew-mark.png",
+        "backgroundColor": "#FFF8F6"
+      },
+      "edgeToEdgeEnabled": true,
+      "permissions": [
+        "CAMERA",
+        "RECORD_AUDIO",
+        "MODIFY_AUDIO_SETTINGS"
+      ]
+    },
+    "web": {
+      "bundler": "metro",
+      "output": "static",
+      "favicon": "./assets/images/crew-mark.png"
+    },
+    "plugins": [
+      "expo-dev-client",
+      "expo-router",
+      [
+        "expo-splash-screen",
+        {
+          "image": "./assets/images/crew-lockup.png",
+          "imageWidth": 220,
+          "resizeMode": "contain",
+          "backgroundColor": "#FFF8F6"
+        }
+      ],
+      "expo-secure-store",
+      "expo-video"
+    ],
+    "experiments": {
+      "typedRoutes": true
+    }
+  }
+}

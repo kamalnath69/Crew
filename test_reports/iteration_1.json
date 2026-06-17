@@ -1,0 +1,44 @@
+{
+  "summary": "Comprehensive backend (20 pytest tests) + frontend Playwright tests for StageMode. Backend: 20/20 passing after fixing one tz bug in /api/posts/feed. Frontend: login, home feed with reactions, reels, stage, chat (DM/Groups/Communities), community detail with join/post, and profile (13 wins, 5320 points, ELITE tier) all verified rendering and integrating correctly.",
+  "backend_issues": {
+    "critical": [],
+    "minor": [
+      {"endpoint": "GET /api/posts/feed", "issue": "Was returning 500 due to TypeError 'can't subtract offset-naive and offset-aware datetimes' in score() function. Mongo-stored datetimes come back tz-naive while now_utc() is tz-aware. FIXED by normalizing created_at to UTC before subtraction."}
+    ]
+  },
+  "frontend_issues": {
+    "ui_bugs": [],
+    "integration_issues": [],
+    "design_issues": [
+      {"screen": "global", "issues": ["Large number of console warnings: '\"shadow*\" style props are deprecated. Use \"boxShadow\".' Cosmetic, but should migrate styles to use boxShadow for RN Web compatibility. Non-blocking."]}
+    ],
+    "react_native_issues": []
+  },
+  "test_report_links": [
+    "/app/backend/tests/conftest.py",
+    "/app/backend/tests/test_stagemode_backend.py",
+    "/app/test_reports/pytest/pytest_results.xml"
+  ],
+  "action_items": [
+    "Optional: migrate deprecated 'shadow*' style props to React Native Web's boxShadow to silence console warnings.",
+    "Optional: add testID to bottom Tabs labels (FEED/REELS/STAGE/CHAT/YOU) to make playwright navigation by tab more reliable. Direct route navigation works fine."
+  ],
+  "critical_code_review_comments": [
+    "server.py is large (~1050 lines). Consider splitting into routers (auth, posts, stage, chat, communities) once stable.",
+    "TestPosts.feed bug indicates Mongo datetime handling needs a global helper (e.g., a get_created_at(p) utility) to avoid recurrence in other endpoints that mix datetimes (e.g., serialize_stage handles it; metrics/workouts don't compare).",
+    "CORS uses allow_origins=['*'] together with allow_credentials=True. Browsers reject this combo for credentialed requests. Since the app uses Authorization header (not cookies), OK for now, but be aware if cookies are added later.",
+    "/api/auth/google flow: stores empty password_hash for OAuth users; verify_password handles it but a regular login attempt against an OAuth-only account silently returns 401, which is correct.",
+    "Stage Mode: 'duration_min' default 5 + start-now resets scheduled_at to now -> 'live'. Working as intended for demo."
+  ],
+  "updated_files": [
+    "/app/backend/server.py (fixed tz bug in feed score function)",
+    "/app/backend/tests/conftest.py (new)",
+    "/app/backend/tests/test_stagemode_backend.py (new)"
+  ],
+  "success_rate": {"backend": "100% (20/20 after fix)", "frontend": "100% on tested flows"},
+  "seed_data_creation": "Tests created TEST_-prefixed posts, metrics, workouts, group chat, and stage session. Stage lifecycle test increments max@demo.app wins by 1 (now 13) and points by ~110 each run; not auto-cleaned. Re-running tests is idempotent for users (registration uses unique timestamp) but accumulates test posts/sessions.",
+  "retest_needed": false,
+  "should_main_agent_self_test": true,
+  "context_for_next_testing_agent": "Backend public URL: https://crew-compete.preview.emergentagent.com. JWT in Authorization: Bearer header. Demo creds in /app/memory/test_credentials.md (max@demo.app, luna@demo.app, sam@demo.app, kai@demo.app all Demo@12345). Use sam as 3rd-party rater for stage tests. Bottom tab labels are uppercase 'FEED REELS STAGE CHAT YOU' (Profile tab is 'YOU'). Use direct route navigation (/stage, /profile, /home, /reels, /chat) in playwright instead of clicking tab text - clicking by text='STAGE' was unreliable. testIDs cover all major elements: login-* on /login, home-screen, post-card-{id}, reaction-{type}-{post_id}, tier-badge-{tier}, stage-screen, create-invite-btn, join-by-code-btn, chat-screen, seg-{direct|groups|communities}, community-{id}, profile-screen, stat-wins/stat-crew/stat-points.",
+  "rca_of_issue": "Feed 500 RCA: motor returns datetime objects without tzinfo when stored from Python tz-aware datetimes via insert_one (Mongo stores as BSON datetime which is naive UTC). Subtracting from now_utc() (tz-aware) raised TypeError. Mitigation: normalize created_at to UTC tz-aware before any tz-aware arithmetic. Permanent fix: store UTC-aware everywhere and at read-time always coerce. Verified fix by re-running pytest TestPosts -> 2/2 PASS."
+}
